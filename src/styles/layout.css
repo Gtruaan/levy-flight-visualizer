@@ -34,7 +34,7 @@ article {
   place-items: center;
   container-type: size;
 }
-canvas {
+#stage canvas {
   width: min(100cqw, 100cqh);
   aspect-ratio: 1;
   height: auto;
@@ -64,19 +64,6 @@ canvas {
   flex-wrap: wrap;
   margin-top: 10px;
 }
-#names {
-  width: 100%;
-  height: 210px;
-  background: white;
-  padding: 2px;
-}
-#names option {
-  padding: 3px;
-}
-#names option:checked {
-  background: navy linear-gradient(navy, navy);
-  color: white;
-}
 #name {
   flex: 1;
 }
@@ -92,4 +79,108 @@ canvas {
 }
 [hidden] {
   display: none !important;
+}
+#performance,
+main:fullscreen aside {
+  display: none;
+}
+main:fullscreen {
+  padding: 0;
+  gap: 0;
+  align-items: center;
+  justify-content: center;
+}
+main:fullscreen #stage {
+  flex: none;
+  width: min(100vw, 100vh);
+  height: min(100vw, 100vh);
+}
+main:fullscreen #stage canvas {
+  box-shadow: none;
+}
+main.performance:fullscreen #stage {
+  width: min(74vw, 100vh);
+  height: min(74vw, 100vh);
+}
+main.performance:fullscreen #performance {
+  display: block;
+  min-width: 0;
+  flex: 1;
+  height: min(74vw, 100vh);
+}
+.lfoPage {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  gap: 8px;
+}
+.scopes {
+  width: 100%;
+  height: clamp(152px, 29vh, 288px);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.editor {
+  overflow: auto;
+  flex: 1;
+}
+.editor .row label {
+  min-width: 70px;
+}
+.editor input[type="range"],
+#bpm {
+  flex: 1;
+  min-width: 0;
+}
+.editor table {
+  width: 100%;
+  margin-bottom: 5px;
+}
+.editor th {
+  text-align: left;
+}
+.editor td button {
+  min-width: 22px;
+  padding: 1px;
+}
+.editor fieldset {
+  min-width: 0;
+}
+.editor canvas {
+  width: 100%;
+  height: 54px;
+}
+.slots {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+  margin: 10px 0;
+}
+.slots button,
+.actions button {
+  min-width: 0;
+  flex: 1;
+  padding: 0 7px;
+}
+.slots button {
+  height: 30px;
+}
+.slots button[aria-pressed="true"] {
+  background: navy;
+  color: white;
+  box-shadow:
+    inset 1px 1px black,
+    inset -1px -1px white;
+}
+dialog.window {
+  width: 290px;
+  border: none;
+  padding: 6px;
+}
+dialog::backdrop {
+  background: #0003;
+}
+.slider .row span {
+  margin-left: auto;
+  color: navy;
 }

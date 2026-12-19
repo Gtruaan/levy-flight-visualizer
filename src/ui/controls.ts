@@ -1,7 +1,10 @@
 import { ids, definitions } from "../parameters/definitions";
 import { Store } from "../parameters/store";
 import { gradient } from "../rendering/colormaps";
-import { presets } from "../presets/storage";
+import { editor } from "./lfoEditor";
+import { bankPanel } from "./presetBank";
+import type { PerformanceState } from "../presets/transitions";
+import type { Target } from "../modulation/mappings";
 export const el = <T extends HTMLElement = HTMLElement>(selector: string) =>
   document.querySelector<T>(selector)!;
 function help(row: HTMLElement, text: string) {
@@ -28,11 +31,17 @@ function help(row: HTMLElement, text: string) {
   row.onmouseenter = show;
   row.onmouseleave = row.onpointerdown = hide;
 }
-export function controls(store: Store, actions: Record<string, () => void>) {
+export function controls(
+  state: PerformanceState,
+  store: Store,
+  actions: Record<string, () => void>,
+) {
   const panel = el("article"),
     menu = el("menu");
+  let updateBank = () => {};
+  const meters: (() => void)[] = [];
   const refresh: (() => void)[] = [];
-  const pages = ["Dynamics", "Simulation", "Appearance", "Other"].map(
+  const pages = ["Dynamics", "Simulation", "Appearance", "LFOs", "Other"].map(
     (name, i) => {
       const tab = document.createElement("button"),
         page = document.createElement("div");
@@ -46,6 +55,7 @@ export function controls(store: Store, actions: Record<string, () => void>) {
         );
         pages.forEach((p) => (p.hidden = p !== page));
         panel.scrollTop = 0;
+        if (i === 4) updateBank();
         el("#tip").hidden = true;
       };
       return page;
@@ -113,9 +123,25 @@ export function controls(store: Store, actions: Record<string, () => void>) {
       box.onkeydown = (e) => {
         if (e.key === "Enter") box.blur();
       };
-      refresh.push(() => {
-        const v = Number(store.get(k));
-        box.value = String(v);
+      const owner = document.createElement("span");
+      row.querySelector("label")!.after(owner);
+      let previous = NaN;
+      const page = row.closest("article > div") as HTMLElement;
+      const meter = (force = false) => {
+        if (!force && page.hidden) return;
+        const id = state.owners[k as Target];
+        const v = Number(state.effective[k]);
+        if (
+          !force &&
+          previous === v &&
+          owner.textContent === (id ? "LFO " + id : "")
+        )
+          return;
+        previous = v;
+        owner.textContent = id ? "LFO " + id : "";
+        box.disabled = range.disabled = !!id;
+        if (document.activeElement !== box || id)
+          box.value = String(+v.toFixed(4));
         range.value = String(
           10000 *
             (d.log
@@ -123,7 +149,9 @@ export function controls(store: Store, actions: Record<string, () => void>) {
               : (v - d.min) / (d.max - d.min)),
         );
         range.setAttribute("aria-valuetext", String(v));
-      });
+      };
+      meters.push(() => meter());
+      refresh.push(() => meter(true));
     } else if ("options" in d) {
       row.innerHTML =
         '<div class="row">' + label + '<select id="' + k + '"></select></div>';
@@ -165,48 +193,23 @@ export function controls(store: Store, actions: Record<string, () => void>) {
     buttons.append(b);
   }
   pages[1].append(buttons);
-  const other = pages[3];
-  other.innerHTML =
-    '<fieldset><legend>Presets</legend><select aria-label="Presets" id="names" size="11"></select><div class="row"><label for="name">Name</label><input id="name" type="text" maxlength="64"></div><div class="actions"><button>Load</button><button>Save</button><button>Save As</button><button>Delete</button></div></fieldset>';
-  const names = el<HTMLSelectElement>("#names"),
-    name = el<HTMLInputElement>("#name"),
-    lib = presets();
-  const [load, save, saveAs, remove] = Array.from(
-    other.querySelectorAll("button"),
-  );
-  const select = () => {
-    name.value = names.value;
-    save.disabled = remove.disabled = !lib.editable(names.value);
-  };
-  const rebuild = (n = "Default") => {
-    names.replaceChildren(...lib.names().map((s) => new Option(s)));
-    names.value = n;
-    select();
-  };
-  names.onchange = select;
-  rebuild();
-  load.onclick = () => store.update(lib.load(names.value));
-  names.ondblclick = () => load.click();
-  save.onclick = () => lib.save(names.value, store.current);
-  saveAs.onclick = () => {
-    const n = name.value.trim();
-    if (lib.names().includes(n)) return alert("Choose a different name.");
-    try {
-      lib.save(n, store.current);
-      rebuild(n);
-    } catch (e) {
-      alert(String(e));
-    }
-  };
-  remove.onclick = () => {
-    if (confirm("Delete " + names.value + "?")) {
-      lib.remove(names.value);
-      rebuild();
-    }
-  };
+  const lfos = editor(pages[3], state);
   const sync = () => refresh.forEach((f) => f());
-  store.subscribe(sync);
-  sync();
+  function load() {
+    Object.assign(store.current, state.active.parameters);
+    lfos.build();
+    sync();
+  }
+  updateBank = bankPanel(pages[4], state, load);
+  store.subscribe(() => {
+    const { fps, ...manual } = store.current;
+    state.active.parameters = manual;
+    if (state.effective.fps !== fps) localStorage.setItem("levy.fps", fps);
+    state.effective.fps = fps;
+    state.tick(0);
+    sync();
+  });
+  load();
   const action = (window as Window & { windowAction?: (s: string) => void })
     .windowAction;
   if (!action) el(".title-bar-controls").hidden = true;
@@ -214,4 +217,9 @@ export function controls(store: Store, actions: Record<string, () => void>) {
     document
       .querySelectorAll<HTMLButtonElement>("header button")
       .forEach((b) => (b.onclick = () => action(b.ariaLabel!)));
+  return () => {
+    if (document.fullscreenElement) return;
+    if (!pages[3].hidden) lfos.draw();
+    else if (pages[4].hidden) meters.forEach((f) => f());
+  };
 }

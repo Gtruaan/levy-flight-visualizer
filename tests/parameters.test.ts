@@ -1,3 +1,4 @@
+import { examples } from "../src/presets/examples";
 import { test, expect } from "vitest";
 import { Store } from "../src/parameters/store";
 test("normalized values, bounds and atomic validation", () => {
@@ -13,11 +14,10 @@ test("normalized values, bounds and atomic validation", () => {
   s.set("min", 500);
   expect(s.current.min).toBe(s.current.max);
 });
-import { builtIn } from "../src/presets/builtIn";
 import { defaults } from "../src/parameters/definitions";
 test("all presets round trip through validation", () => {
   const store = new Store();
-  for (const patch of Object.values(builtIn)) {
+  for (const patch of examples().map((c) => c.parameters)) {
     const values = { ...defaults, ...patch };
     store.update(JSON.parse(JSON.stringify(values)));
     expect(store.current).toEqual(values);
