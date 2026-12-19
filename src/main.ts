@@ -53,12 +53,23 @@ window.onkeydown = (e) => {
     else el("#stage").requestFullscreen();
   }
 };
+let limit = "", due = 0;
 let last = performance.now(),
   stamp = last,
   frames = 0;
 function frame(now: number) {
   requestAnimationFrame(frame);
-  if (p.fps !== "Display" && now - last < 1000 / +p.fps - 1) return;
+  if (limit !== p.fps) {
+    limit = p.fps;
+    due = stamp = now;
+    frames = 0;
+  }
+  if (limit !== "Display") {
+    // Advance a deadline to avoid accumulating refresh jitter.
+    const interval = 1000 / Number(limit);
+    if (now + 0.5 < due) return;
+    due += interval * (1 + Math.floor((now + 0.5 - due) / interval));
+  }
   const dt = (now - last) / 1000;
   last = now;
   if (!paused && dt < 0.5) sim.advance(dt);
@@ -67,7 +78,7 @@ function frame(now: number) {
     p.count + (p.count === 1 ? " particle" : " particles");
   frames++;
   if (now - stamp >= 500) {
-    el("#fps").textContent =
+    el("#fpsReadout").textContent =
       Math.round((frames * 1000) / (now - stamp)) + " FPS";
     frames = 0;
     stamp = now;

@@ -2,6 +2,7 @@ const { app, BrowserWindow, ipcMain } = require("electron");
 const path = require("node:path");
 app.setName("Lévy Flight Visualizer");
 app.whenReady().then(() => {
+  app.dock?.setIcon(path.join(__dirname, "../assets/icon.png"));
   const win = new BrowserWindow({
     width: 1200,
     height: 850,

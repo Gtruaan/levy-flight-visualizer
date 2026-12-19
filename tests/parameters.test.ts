@@ -23,3 +23,16 @@ test("all presets round trip through validation", () => {
     expect(store.current).toEqual(values);
   }
 });
+test("v1 presets clamp signed fields and width and drop obsolete controls", () => {
+  const store = new Store();
+  store.update(
+    JSON.parse(
+      '{"width":12,"centering":-8,"curl":10,"reverse":true,"diffusion":15}',
+    ),
+  );
+  expect(store.current).toMatchObject({ width: 3, centering: -3, curl: 4 });
+  expect(store.current).not.toHaveProperty("reverse");
+  expect(store.current).not.toHaveProperty("diffusion");
+  store.update({ centering: 9, curl: -9 });
+  expect(store.current).toMatchObject({ centering: 3, curl: -4 });
+});

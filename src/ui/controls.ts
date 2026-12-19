@@ -86,7 +86,25 @@ export function controls(store: Store, actions: Record<string, () => void>) {
         '" type="range" min="0" max="10000">';
       const [box, range] = Array.from(row.querySelectorAll("input"));
       if (d.min === -d.max) row.classList.add("signed");
-      range.oninput = () => store.setNormalized(k, +range.value / 10000);
+      range.oninput = () => {
+        const value = range.valueAsNumber / 10000;
+        // Catch within ~5 px, then hold until the pointer moves ~9 px away.
+        const zero = store.get(k) === 0;
+        const snap =
+          d.min === -d.max && Math.abs(value - 0.5) < (zero ? 0.032 : 0.018);
+        store.setNormalized(k, snap ? 0.5 : value);
+      };
+      range.onkeydown = (event) => {
+        const sign = {
+          ArrowRight: 1,
+          ArrowUp: 1,
+          ArrowLeft: -1,
+          ArrowDown: -1,
+        }[event.key];
+        if (!sign) return;
+        event.preventDefault();
+        store.set(k, Number(store.get(k)) + sign * d.step);
+      };
       box.onchange = () => {
         if (box.value.trim() && Number.isFinite(+box.value))
           store.set(k, +box.value);

@@ -1,7 +1,7 @@
 {
   "name": "levy-flight-visualizer",
   "productName": "Lévy Flight Visualizer",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "main": "desktop/main.cjs",
   "scripts": {
@@ -27,7 +27,8 @@
           "^/src($|/)",
           "^/tests($|/)",
           "^/out($|/)"
-        ]
+        ],
+        "icon": "assets/icon.icns"
       }
     }
   },

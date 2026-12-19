@@ -24,6 +24,10 @@ export function renderer(canvas: HTMLCanvasElement) {
     vertical = target(gl);
   const palette = texture(gl),
     geometry = new Geometry();
+  // A mirrored texture traverses the ramp twice per period, with no endpoint jump.
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.MIRRORED_REPEAT);
+  let cyclePhase = 0,
+    previousTime = 0;
   let last = "";
   function buffer(instanced: boolean) {
     const vao = gl.createVertexArray(),
@@ -56,6 +60,10 @@ export function renderer(canvas: HTMLCanvasElement) {
       ratio = n / css;
     if (!n) return;
     if (canvas.width !== n) canvas.width = canvas.height = n;
+    if (sim.time < previousTime) cyclePhase = 0;
+    cyclePhase =
+      (cyclePhase + Math.max(0, sim.time - previousTime) * p.cycle) % 1;
+    previousTime = sim.time;
     light.bind(n);
     gl.clear(gl.COLOR_BUFFER_BIT);
     gl.enable(gl.BLEND);
@@ -69,11 +77,10 @@ export function renderer(canvas: HTMLCanvasElement) {
       rotation: p.rotate ? p.rotation : 0,
       zoom: p.zooming ? p.zoom : 0,
       warp: p.warping ? p.warp : 0,
-      spread: p.spreading ? p.diffusion : 0,
+      spread: p.spreading ? 0.25 : 0,
       halfLife: p.half,
       colorTime: p.colorTime,
-      reverseMap: +p.reverse,
-      phase: (p.phase + sim.time * p.cycle) % 1,
+      phase: 2 * (p.phase + cyclePhase),
       intensity: p.intensity,
     });
     trail.texture("palette", 0, palette);

@@ -84,7 +84,7 @@ canvas {
   padding: 3px 6px;
 }
 #population,
-#fps {
+#fpsReadout {
   flex: 0 0 110px;
 }
 :fullscreen {

@@ -17,8 +17,8 @@ export const builtIn: Record<string, Partial<Parameters>> = {
   },
   Spectrum: { palette: "Turbo", cycle: 0.07, rotate: true, half: 6, count: 18 },
   Vortex: {
-    curl: 9,
-    centering: 4,
+    curl: 4,
+    centering: 1.8,
     zooming: true,
     zoom: -0.09,
     palette: "Violet",
@@ -28,8 +28,7 @@ export const builtIn: Record<string, Partial<Parameters>> = {
   Mist: {
     palette: "Blue",
     spreading: true,
-    diffusion: 15,
-    width: 6,
+    width: 2,
     half: 10,
     count: 45,
     radius: 35,
@@ -54,7 +53,6 @@ export const builtIn: Record<string, Partial<Parameters>> = {
     centering: 0,
     mu: 0.7,
     palette: "Twilight",
-    reverse: true,
     half: 5,
   },
 };

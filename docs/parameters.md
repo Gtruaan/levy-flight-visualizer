@@ -16,6 +16,8 @@ A future controller can call `store.setNormalized('curl', 0.5)` to select zero. 
 
 User presets are JSON pairs of names and full snapshots in localStorage under `levy.presets.v1`. Save overwrites the selected user entry. Save As creates a name. Desktop and Vite use separate storage origins.
 
+Signed sliders snap to zero near the middle. Use arrow keys or numeric entry for small offsets. Old presets ignore removed fields and clamp to current limits.
+
 ## Reference
 
 | Key | Label | Default | Bounds or choices | Step | Meaning |
@@ -24,8 +26,8 @@ User presets are JSON pairs of names and full snapshots in localStorage under `l
 | min | Minimum length | 3 | 1 to 1414 | 1 | Shortest possible flight in grid units. |
 | max | Maximum length | 350 | 1 to 1414 | 1 | Longest possible flight in grid units. |
 | momentum | Momentum | 3 | -10 to 10 | 0.01 | Positive continues forward. Negative favors reversal. |
-| centering | Centering | 2 | -10 to 10 | 0.01 | Positive attracts inward. Negative pushes outward. |
-| curl | Curl | 4 | -10 to 10 | 0.01 | Positive favors counterclockwise orbits. Negative favors clockwise. |
+| centering | Centering | 2 | -3 to 3 | 0.01 | Positive attracts inward. Negative pushes outward. |
+| curl | Curl | 4 | -4 to 4 | 0.01 | Positive favors counterclockwise orbits. Negative favors clockwise. |
 | centerPower | Centering exponent | 1 | 0 to 4 | 0.01 | Higher values weaken centering near the origin. Zero gives constant strength. |
 | curlPower | Curl exponent | 0 | 0 to 4 | 0.01 | Higher values weaken curl near the origin. Zero gives constant strength. |
 | speed | Speed | 200 | 0 to 2000 | 1 | Distance traveled per second in grid units. |
@@ -33,14 +35,13 @@ User presets are JSON pairs of names and full snapshots in localStorage under `l
 | fps | Frame limit | 60 | 30, 60, 120, Display | — | Limits drawing frequency without changing travel speed. |
 | half | Half-life | 3 | 0.05 to 30 (log) | 0.01 | Seconds for trail brightness to halve. |
 | colorTime | Color time | 1.5 | 0.05 to 30 (log) | 0.01 | Seconds to reach 63% of the color gradient. |
-| width | Width | 1.5 | 0.25 to 12 | 0.05 | Trail width in screen pixels. |
+| width | Width | 1.5 | 0.25 to 3 | 0.05 | Trail width in screen pixels. |
 | intensity | Intensity | 1 | 0 to 5 | 0.01 | Light emitted by a single trail. |
 | add | Additive blending | true | on/off | — | Sum overlapping light instead of keeping peak channels. |
 | density | Density response | 1 | 0 to 2 | 0.01 | Below one softens overlaps. Above one brightens them. |
 | palette | Colormap | Plasma | Viridis, Plasma, Inferno, Magma, Cividis, Turbo, Jet, Hot, Cool, Twilight, Hsv, Gray, P1 Green, P3 Amber, Blue, Ice, Violet, Red, Pink, White | — | Colors from oldest to newest. |
-| reverse | Reverse | false | on/off | — | Swap new and old colors. |
 | phase | Palette phase | 0 | 0 to 1 | 0.001 | Shift the gradient along the trail. |
-| cycle | Cycle speed | 0 | -1 to 1 | 0.001 | Palette cycles per second. |
+| cycle | Cycle speed | 0 | -1 to 1 | 0.001 | Full forward-and-back palette cycles per second. |
 | exposure | Exposure | 1 | 0.01 to 10 (log) | 0.01 | Brightness of the combined image. |
 | bloom | Bloom | true | on/off | — | Spread highlights into surrounding pixels. |
 | strength | Bloom intensity | 0.8 | 0 to 5 | 0.01 | Amount of glow mixed into the image. |
@@ -54,5 +55,4 @@ User presets are JSON pairs of names and full snapshots in localStorage under `l
 | zoom | Zoom rate | 0.06 | -0.5 to 0.5 | 0.001 | Exponential scale per second of age. |
 | warping | Distortion | false | on/off | — | Bend old trails with a wave field. |
 | warp | Displacement | 25 | 0 to 150 | 1 | Maximum displacement per axis in grid units. |
-| spreading | Diffusion | false | on/off | — | Widen older trails while conserving light. |
-| diffusion | Spread | 2 | 0 to 30 | 0.1 | Rate of spreading in square pixels per second. |
+| spreading | Diffusion | false | on/off | — | Gradually widen older trails up to 3 px. |
