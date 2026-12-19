@@ -29,3 +29,23 @@ app.whenReady().then(() => {
   win.loadFile(path.join(__dirname, "../dist/index.html"));
 });
 app.on("window-all-closed", () => app.quit());
+const fs = require("node:fs/promises");
+const { dialog } = require("electron");
+const filters = [{ name: "Preset bank", extensions: ["json"] }];
+ipcMain.handle("bank:read", async (event) => {
+  const result = await dialog.showOpenDialog(
+    BrowserWindow.fromWebContents(event.sender),
+    { filters, properties: ["openFile"] },
+  );
+  if (result.canceled) return null;
+  return fs.readFile(result.filePaths[0], "utf8");
+});
+ipcMain.handle("bank:write", async (event, text) => {
+  const result = await dialog.showSaveDialog(
+    BrowserWindow.fromWebContents(event.sender),
+    { filters, defaultPath: "levy-bank.json" },
+  );
+  if (result.canceled) return false;
+  await fs.writeFile(result.filePath, text, "utf8");
+  return true;
+});
