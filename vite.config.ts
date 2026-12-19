@@ -1,1 +1,5 @@
-export default {root:'src',base:'./',build:{outDir:'../dist',emptyOutDir:true}}
+export default {
+  root: "src",
+  base: "./",
+  build: { outDir: "../dist", emptyOutDir: true },
+};

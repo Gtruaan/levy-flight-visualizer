@@ -1,2 +1,4 @@
-const {contextBridge,ipcRenderer}=require('electron')
-contextBridge.exposeInMainWorld('windowAction',name=>ipcRenderer.send('window',name))
+const { contextBridge, ipcRenderer } = require("electron");
+contextBridge.exposeInMainWorld("windowAction", (name) =>
+  ipcRenderer.send("window", name),
+);
