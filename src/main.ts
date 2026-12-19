@@ -4,19 +4,21 @@ import {Store} from './parameters/store'
 import {Simulation} from './simulation/simulation'
 import {controls,el} from './ui/controls'
 const store=new Store(),p=store.current
-let sim=new Simulation(p)
-const canvas=el<HTMLCanvasElement>('canvas')
-const ctx=canvas.getContext('2d')!
-canvas.width=canvas.height=1000
-function draw(){
-ctx.fillStyle='white';ctx.fillRect(0,0,0,0)
-for(const a of sim.particles)ctx.fillRect(a.x+500,500-a.y,2,2)
-}
-function clear(){ctx.clearRect(0,0,1000,1000)}
+import {Trails} from './rendering/trailHistory'
+import {renderer} from './rendering/renderer'
+const paths=new Trails()
+let sim=new Simulation(p,paths.record)
+const render=renderer(el<HTMLCanvasElement>('canvas'))
+function draw(){render(sim,paths,p)}
+function clear(){paths.clear(sim)}
 let paused=false
 function toggle(){paused=!paused;el('#Pause').textContent=paused?'Resume':'Pause';el('#state').textContent=paused?'Paused':'Running'}
-controls(store,{Pause:toggle,Reset:()=>{clear();sim=new Simulation(p)},'Clear trails':clear})
-store.subscribe(()=>sim.resize())
+controls(store,{Pause:toggle,Reset:()=>{paths.paths.clear();sim=new Simulation(p,paths.record)},'Clear trails':clear})
+let speed=p.speed
+store.subscribe(()=>{
+if(speed!==p.speed){paths.mark(sim);speed=p.speed}
+sim.resize();paths.prune(sim)
+})
 window.onkeydown=e=>{
 if(e.code==='Space'&&document.activeElement===document.body){e.preventDefault();toggle()}
 if(e.key==='F11'||(e.key==='f'&&document.activeElement===document.body)){e.preventDefault();if(document.fullscreenElement)document.exitFullscreen();else el('#stage').requestFullscreen()}
