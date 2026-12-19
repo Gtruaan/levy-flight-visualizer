@@ -1,3 +1,4 @@
+import {lookup} from "./rendering/palette"
 import "./styles/win95.css";
 import "./styles/layout.css";
 import { Store } from "./parameters/store";
@@ -11,7 +12,7 @@ const paths = new Trails();
 let sim = new Simulation(p, paths.record);
 const render = renderer(el<HTMLCanvasElement>("canvas"));
 function draw() {
-  render(sim, paths, p);
+  render(sim, paths, p,lookup(p.palette));
 }
 function clear() {
   paths.clear(sim);

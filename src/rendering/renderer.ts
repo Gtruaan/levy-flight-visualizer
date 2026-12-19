@@ -1,6 +1,6 @@
 import { program, target, texture } from "./webgl";
 import { Geometry } from "./trailGeometry";
-import { palettes } from "./colormaps";
+import { encode } from "./palette";
 import type { Simulation } from "../simulation/simulation";
 import type { Parameters } from "../parameters/definitions";
 import type { Trails } from "./trailHistory";
@@ -28,7 +28,7 @@ export function renderer(canvas: HTMLCanvasElement) {
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.MIRRORED_REPEAT);
   let cyclePhase = 0,
     previousTime = 0;
-  let last = "";
+  let last: Float32Array | undefined;
   function buffer(instanced: boolean) {
     const vao = gl.createVertexArray(),
       buf = gl.createBuffer();
@@ -54,7 +54,7 @@ export function renderer(canvas: HTMLCanvasElement) {
   }
   const segments = buffer(true),
     heads = buffer(false);
-  return (sim: Simulation, paths: Trails, p: Parameters) => {
+  return (sim: Simulation, paths: Trails, p: Parameters, lut: Float32Array) => {
     const css = canvas.clientWidth,
       n = Math.round(css * devicePixelRatio),
       ratio = n / css;
@@ -84,23 +84,18 @@ export function renderer(canvas: HTMLCanvasElement) {
       intensity: p.intensity,
     });
     trail.texture("palette", 0, palette);
-    if (last !== p.palette) {
-      last = p.palette;
-      const colors = palettes[last];
-      const data = new Uint8Array(
-        colors.flatMap((c) => [
-          ...c
-            .slice(1)
-            .match(/../g)!
-            .map((x) => parseInt(x, 16)),
-          255,
-        ]),
-      );
+    if (last !== lut) {
+      last = lut;
+      const data = new Uint8Array(1024);
+      for (let i = 0; i < 256; i++) {
+        for (let c = 0; c < 3; c++) data[i * 4 + c] = encode(lut[i * 3 + c]);
+        data[i * 4 + 3] = 255;
+      }
       gl.texImage2D(
         gl.TEXTURE_2D,
         0,
         gl.SRGB8_ALPHA8,
-        colors.length,
+        256,
         1,
         0,
         gl.RGBA,
