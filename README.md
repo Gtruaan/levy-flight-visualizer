@@ -14,7 +14,34 @@ npm start
 
 `npm run dev` serves the renderer with Vite for live editing. `npm run build` type-checks and bundles. `npm run package` creates the desktop application in `out/` for the current platform. Electron may download its runtime on first launch. The package is a local development build without Developer ID signing or notarization. The npm override selects a patched tar for node-gyp in the build toolchain.
 
-Use Simulation to pause, reset or erase the paths. Space pauses when the canvas area has focus. F11 toggles fullscreen and Escape leaves it. Set speed to zero to let existing trails fade. Other saves local named presets, including particle count. Loading one preserves surviving particle states.
+## Perform
+
+Start in **Other**. Slot 01, Vortex, slowly reverses curl. Slot 02, Pulse, drives exposure, bloom and speed with the same peak. Switch between them at any time. Try 120 BPM with a four-beat transition for a two-second fade.
+
+| Key | Action |
+|---|---|
+| F or F11 | Simulation fullscreen |
+| Shift+F or Shift+F11 | Simulation and eight scrolling scopes |
+| Escape | Return to the editor |
+| Space | Pause or resume the shared clock and simulation |
+
+Reset in Simulation reinitializes particles while keeping the beat. Clear trails preserves the current flights. Speed zero leaves the clock and trail aging running. Sync in Other sets the beat to zero without restarting the current fade.
+
+### Modulation
+
+Select a trace in LFOs to edit its channel. The cursor shows the current output, with two beats of history and two of prediction for the current settings. The whole trace uses the active palette at $0.25+0.5s$ for output $s$. Its color ignores trail cycling. Dim channels are disabled.
+
+Set Wave or Peaks, a rate in cycles per beat and a phase offset. Add destinations in Outputs and edit each From and To value. Invert a single route by swapping endpoints, or invert all routes by crossing the oscillator's minimum and maximum. The active owner locks the destination until disabled or disconnected. Changes to flight parameters still take effect at each particle's next turn.
+
+At each drawn frame, add $\Delta t \cdot BPM/60$ to the beat counter $b$. Each channel samples $q=\mathrm{frac}(mb+\phi/360)$ and maps shape $w(q)$ to $s=l+(h-l)w(q)$ with endpoints expressed as fractions. Random waves use a session-specific value for each slot, channel and cycle. Fast rates can alias and narrow peaks can fall between frames. Increase the frame limit, reduce the rate or lengthen the envelope if needed.
+
+### Presets and transitions
+
+Each occupied slot has a working copy. An asterisk indicates changes. Switch freely during performance. **Save** persists the working copy, **Revert** restores the saved version and **Save to** duplicates into another slot and activates it. Unsaved edits last until the app closes. Empty slots ignore normal clicks.
+
+Switching immediately starts a fade lasting the selected number of beats. Its duration is captured on selection. Both configurations evaluate at the shared beat. For progress $u$, the mix weight is $3u^2-2u^3$. Linear sliders mix in native units, logarithmic sliders in log space. Population rounds to whole particles. Discrete settings switch immediately except palettes, which mix in linear RGB. Interrupting a fade captures the current blended values and palette as the next starting point. Trails persist for surviving particles.
+
+Export writes all 16 working configurations, including unsaved edits, global tempo, duration and the active slot to readable JSON. It never commits edits locally. Import validates the entire bank, offers a backup and replaces all slots. Clock phase, particles, trails, random state, in-progress transitions and display preferences stay out of exports.
 
 See [input fields](docs/parameters.md) and the [project map](docs/project-map.md).
 

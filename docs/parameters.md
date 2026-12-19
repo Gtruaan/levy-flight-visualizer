@@ -6,7 +6,7 @@ Edit `src/parameters/definitions.ts` to change a default, step, range, group, op
 
 1. Declare a field with the number, toggle or list helper. Reuse a group or assign its tab in `src/ui/controls.ts`. New groups default to Appearance.
 2. Consume the field in the simulation or renderer. Read flight parameters at turns and drawing parameters at render time. No update flags are required.
-3. Add a test for its limits and update the reference below. Saved presets merge over defaults so existing ones can omit new fields.
+3. Add a test for its limits and update the reference below. Bank files require all preset fields. Version and migrate the schema when adding fields.
 
 ## Validation and integration
 
@@ -14,9 +14,26 @@ Use `store.set('speed', 300)` or `store.update({curl: -3, momentum: 4})`. Numeri
 
 A future controller can call `store.setNormalized('curl', 0.5)` to select zero. The normalized input is clamped to [0,1]. Linear controls use min + fraction × range. Log controls use min × (max/min)^fraction. For a paired MIDI CC use (128 × MSB + LSB)/16383. Keep MIDI parsing outside the store. No MIDI device access is requested in this release.
 
-User presets are JSON pairs of names and full snapshots in localStorage under `levy.presets.v1`. Save overwrites the selected user entry. Save As creates a name. Desktop and Vite use separate storage origins.
+## Bank version 1
 
-Signed sliders snap to zero near the middle. Use arrow keys or numeric entry for small offsets. Old presets ignore removed fields and clamp to current limits.
+The key `levy.bank.v1` holds saved slots, global settings and the active slot. The legacy `levy.presets.v1` key stays untouched. The frame limit uses `levy.fps`. Desktop and Vite use separate storage origins. The bank contains a name, version, global settings, activePreset and an ordered presets array. Each slot has a unique 1-based id and either null configuration or a name, parameters and eight ordered lfos. Bank import rejects duplicate destinations even on disabled channels.
+
+| Field | Values |
+|---|---|
+| bpm | 30–300, default 120 |
+| transitionBeats | 0 (instant), 0.25, 0.5, 1, 2, 4, 8, 16, 32. Default 4 |
+| id | Preset 1–16, LFO 1–8 |
+| enabled | Boolean |
+| mode | Wave or Peaks |
+| minimum, maximum | Independent percentages 0–100 |
+| phase | Degrees 0–360 |
+| rate | Musical fraction or multiplier as a string from 1/32 through 16, see modulation/clock.ts |
+| waveform | Sine, Triangle, Square, Sawtooth up, Sawtooth down, Random hold, Random smooth |
+| attack, hold, release | Percentages of one cycle totaling at most 100. Rest is implicit. |
+| attackCurve, releaseCurve | Linear, Exponential or Smoothstep |
+| outputs | Array of parameter, from and to in destination units |
+
+Numeric controls except count are eligible destinations. Minimum flight length clamps to the effective maximum on crossing. Signed pointer sliders snap near zero. Numeric entry, arrows and modulation bypass the detent. The store holds manual values. The simulation consumes PerformanceState.effective. Future hardware writes should respect PerformanceState.owners. BPM, transition length and future pad assignments belong to the bank. Individual knob mappings will belong to slots.
 
 ## Reference
 

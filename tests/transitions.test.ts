@@ -36,3 +36,31 @@ test("instant, empty slots and integer limits", () => {
   s.tick(0);
   expect(s.effective.min).toBe(s.effective.max);
 });
+test("all four endpoint combinations share beat phase and continuous precision", () => {
+  for (const a of [true, false])
+    for (const b of [true, false]) {
+      const state = new PerformanceState(new Bank());
+      const from = state.active,
+        to = state.bank.working.presets[1].configuration!;
+      for (const [c, enabled] of [
+        [from, a],
+        [to, b],
+      ] as const) {
+        c.lfos[0].enabled = enabled;
+        c.lfos[0].outputs = [{ parameter: "curl", from: -1, to: 1 }];
+        c.lfos[0].rate = "1/4";
+        c.lfos[0].mode = "Wave";
+      }
+      from.parameters.curl = 2;
+      to.parameters.curl = -2;
+      state.tick(0);
+      state.trigger(2);
+      for (let i = 0; i < 4; i++) state.tick(0.25);
+      expect(state.effective.curl).toBeCloseTo(
+        ((a ? 1 : 2) + (b ? 1 : -2)) / 2,
+      );
+      state.bank.working.global.transitionBeats = 0;
+      state.tick(0);
+      expect(state.fading).toBe(true);
+    }
+});
