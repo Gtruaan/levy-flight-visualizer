@@ -36,3 +36,11 @@ test("v1 presets clamp signed fields and width and drop obsolete controls", () =
   store.update({ centering: 9, curl: -9 });
   expect(store.current).toMatchObject({ centering: 3, curl: -4 });
 });
+test("normalized controller inputs bypass the slider detent", () => {
+  const store = new Store();
+  store.setNormalized("curl", 0.5);
+  store.setNormalized("curl", 0.50125);
+  expect(store.get("curl")).toBe(0.01);
+  store.setNormalized("curl", 0.49875);
+  expect(store.get("curl")).toBe(-0.01);
+});

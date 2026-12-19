@@ -93,15 +93,17 @@ button:focus-visible {
 }
 .signed {
   position: relative;
+  padding-bottom: 17px;
+  /* Odd track width puts the 11px thumb tip on a whole pixel. */
+  width: calc(round(down, 100% - 1px, 2px) + 1px);
 }
 .signed::after {
   content: "";
   position: absolute;
-  bottom: -3px;
-  left: 50%;
+  bottom: 0;
+  left: calc(50% - 0.5px);
   height: 4px;
   width: 1px;
   background: #444;
-  box-shadow: 1px 0 white;
   pointer-events: none;
 }

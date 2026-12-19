@@ -88,10 +88,10 @@ export function controls(store: Store, actions: Record<string, () => void>) {
       if (d.min === -d.max) row.classList.add("signed");
       range.oninput = () => {
         const value = range.valueAsNumber / 10000;
-        // Catch within ~5 px, then hold until the pointer moves ~9 px away.
+        // Catch within ~2 px, then hold until the pointer moves ~3 px away.
         const zero = store.get(k) === 0;
         const snap =
-          d.min === -d.max && Math.abs(value - 0.5) < (zero ? 0.032 : 0.018);
+          d.min === -d.max && Math.abs(value - 0.5) < (zero ? 0.011 : 0.007);
         store.setNormalized(k, snap ? 0.5 : value);
       };
       range.onkeydown = (event) => {
