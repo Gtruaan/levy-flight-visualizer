@@ -1,0 +1,17 @@
+@import '98.css/dist/98.css';
+body.window,body *{font-family:"Pixelated MS Sans Serif",Arial,sans-serif;font-size:11px}
+body.window,.window,button,menu [role=tab],input[type=range]::-webkit-slider-thumb{background-color:silver}
+body .title-bar{background:navy;-webkit-app-region:drag;padding:4px}
+.title-bar-controls{-webkit-app-region:no-drag}
+.title-bar-text:before{content:'';display:inline-block;width:14px;height:14px;vertical-align:middle;margin-right:5px;background:radial-gradient(ellipse at 40% 55%,black 26%,cyan 32%,blue 44%,#f0f 50%,black 58%);border:1px solid #808080}
+menu{display:flex;padding:0;margin:0 0 -1px 3px}
+menu button[role=tab]{min-width:0;flex:1;padding:0 5px;border-radius:2px 2px 0 0}
+menu button[aria-selected=true]{z-index:2;position:relative;top:-2px;box-shadow:inset 1px 1px white,inset -1px 0 black,0 3px silver}
+#tip{position:fixed;z-index:4;background:#ffffe1;border:1px solid;padding:4px;pointer-events:none;max-width:280px}
+fieldset{margin:5px 0 12px;padding:8px 10px 12px}
+legend{padding:0 4px}
+label{white-space:nowrap}
+input[type=range]{width:100%;min-width:0;margin:0}
+input.value{width:52px;text-align:right}
+select{width:150px}
+button:focus-visible{outline:1px dotted black;outline-offset:-4px}
